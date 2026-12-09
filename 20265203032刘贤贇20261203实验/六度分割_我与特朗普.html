@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六度分割 · 我与特朗普的关系网</title>
+<style>
+:root{
+  --paper:#F5F1E7;--ink:#202A30;--ink2:#445059;--muted:#7C7466;
+  --line:#E4DECD;--line2:#D1C7B3;--bg:#FFFEFA;
+  --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  --sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --serif:"Songti SC","STSong","SimSun",Georgia,serif;
+}
+*{box-sizing:border-box}
+::selection{background:#E7DCC2}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;
+  background-image:linear-gradient(rgba(27,75,109,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(27,75,109,.022) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1540px;margin:0 auto;padding:0 30px}
+.hero{padding:28px 0 14px}
+.kicker{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;letter-spacing:.18em;
+  color:var(--muted);border-bottom:1px solid var(--line2);padding-bottom:10px}
+.kicker b{color:var(--ink);font-weight:600}
+.hero-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:end;padding-top:22px}
+h1{margin:0 0 12px;font-family:var(--serif);font-size:clamp(24px,2.5vw,34px);letter-spacing:.05em;
+  font-weight:600;line-height:1.2}
+h1 small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#7C3227;
+  font-weight:400;margin-bottom:10px}
+.lede{margin:0;max-width:860px;font-size:12.5px;line-height:1.95;color:var(--ink2)}
+.lede em{font-style:normal;color:#8C3B2E;font-weight:600}
+.stats{display:flex;flex-wrap:wrap}
+.stat{padding:0 18px;border-left:1px solid var(--line2);min-width:82px}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:var(--mono);font-size:22px;line-height:1.15;font-weight:600}
+.stat i{display:block;font-style:normal;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-top:6px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:2px;
+  box-shadow:0 1px 2px rgba(32,42,48,.035),0 22px 44px -40px rgba(32,42,48,.45)}
+h2{margin:0 0 4px;font-size:13.5px;font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+h2 .en{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.1em;font-weight:400}
+.sub{font-size:10.5px;color:var(--muted);margin:0 0 10px;line-height:1.7}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:14px 20px;border-bottom:1px solid var(--line)}
+.panel-body{display:grid;grid-template-columns:minmax(0,1fr) 348px}
+.graph-wrap{position:relative;padding:8px 4px 2px 10px;min-width:0}
+svg#g{width:100%;height:auto;display:block;user-select:none}
+.side{border-left:1px solid var(--line);background:#FCFAF4}
+.sblock{padding:13px 15px;border-bottom:1px solid var(--line)}
+.sblock:last-child{border-bottom:0}
+.sblock h3{margin:0 0 8px;font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:600;
+  display:flex;justify-content:space-between;align-items:center}
+.controls{display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center;padding:11px 20px;
+  border-top:1px solid var(--line);background:#FCFAF4}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl > label{font-size:10.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid var(--line2);background:#fff;color:var(--ink2);
+  font-size:10.5px;padding:5px 8px;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:#F4F0E6}
+.seg button.on{background:#8C3B2E;color:#fff}
+button.b{border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:11px;padding:6px 11px;
+  border-radius:2px;cursor:pointer;font-family:var(--sans);transition:.16s}
+button.b:hover{border-color:#8C3B2E;color:#8C3B2E}
+button.b.primary{background:#8C3B2E;border-color:#8C3B2E;color:#fff}
+button.b.primary:hover{background:#732E23}
+.spacer{flex:1}
+.pathstep{display:grid;grid-template-columns:26px 1fr 48px;gap:8px;align-items:center;padding:5px 0;
+  border-bottom:1px dashed var(--line);font-size:11px}
+.pathstep:last-child{border-bottom:0}
+.pathstep .i{width:22px;height:22px;border-radius:50%;background:#F4EFE1;border:1.5px solid #8C3B2E;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;
+  color:#8C3B2E;font-weight:600;flex:none}
+.pathstep .nm{font-weight:600;color:var(--ink)}
+.pathstep .role{font-size:10px;color:var(--muted)}
+.pathstep .et{font-family:var(--mono);font-size:9.5px;color:var(--ink)}
+.pathstep.last .i{background:#8C3B2E;color:#fff}
+.pathstep.first .i{background:#274B6D;color:#fff;border-color:#274B6D}
+.rank{list-style:none;margin:0;padding:0;font-size:11px;max-height:240px;overflow:auto}
+.rank li{display:grid;grid-template-columns:16px 1fr 24px;gap:5px;align-items:center;padding:2px 0;cursor:pointer}
+.rank .i{font-family:var(--mono);font-size:9px;color:#B1A794;text-align:right}
+.rank .nm{color:var(--ink2)}
+.rank li:hover .nm{color:#8C3B2E}
+.rank .v{font-family:var(--mono);font-size:10px;text-align:right;color:var(--muted)}
+.rank .grp{font-size:9px;color:#B1A794;margin-left:4px}
+.leg-row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10px;color:var(--ink2)}
+.leg-row i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.det{font-size:10.5px;line-height:1.75;color:var(--ink2)}
+.det .dn{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ink);letter-spacing:.03em}
+.det .role{font-size:10px;color:var(--muted);margin-bottom:6px}
+.det .kv{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--line)}
+.det .kv b{font-family:var(--mono);font-weight:600}
+.det .hint{color:#A79D8B;font-size:10.5px}
+.edge-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:10px;color:var(--ink2)}
+.edge-legend span{display:inline-flex;align-items:center;gap:4px}
+.edge-legend em{width:24px;height:2px;background:#8C3B2E;font-style:normal;display:inline-block}
+.lay{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.04em}
+.tip{position:fixed;z-index:99;display:none;pointer-events:none;background:rgba(255,254,250,.98);
+  border:1px solid var(--line2);border-left:3px solid #8C3B2E;border-radius:2px;padding:8px 11px;
+  font-size:10.5px;line-height:1.7;box-shadow:0 10px 26px -10px rgba(32,42,48,.45);max-width:320px;white-space:pre-line}
+.tip b{font-size:11.5px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
+.pad{padding:16px 18px}
+.note{font-size:10px;color:var(--muted);line-height:1.8;margin-top:8px}
+.wiki{list-style:none;padding:0;margin:0;font-size:11px}
+.wiki li{padding:2px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.wiki li:last-child{border-bottom:0}
+.wiki .dt{color:var(--muted);flex:none;width:78px;letter-spacing:.04em}
+.wiki .dd{color:var(--ink2)}
+.foot{text-align:center;font-size:9.5px;letter-spacing:.14em;color:#A79D8B;padding:22px 0 30px}
+svg#g{background:radial-gradient(ellipse at 50% 50%, #FBF8EF 0%, #F5F1E7 100%)}
+.ehit{fill:none;stroke:transparent;stroke-width:8;cursor:pointer}
+.node{cursor:pointer}
+.label{font-family:var(--sans);font-size:9.5px;fill:#3B454E;pointer-events:none;
+  paint-order:stroke;stroke:#FFFEFA;stroke-width:2.6px;stroke-linejoin:round}
+.label.path{fill:#7C3227;font-weight:600}
+.label.start{fill:#1A4165;font-weight:600}
+.label.end{fill:#7C3227;font-weight:600}
+.node.path circle{stroke:#FFFEFA;stroke-width:2.2px}
+.node.start circle{stroke:#FFFEFA;stroke-width:2.6px;filter:drop-shadow(0 0 6px #274B6D)}
+.node.end circle{stroke:#FFFEFA;stroke-width:2.6px;filter:drop-shadow(0 0 6px #8C3B2E)}
+.edge.path{stroke-width:3.2;opacity:.9}
+.edge.path-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:none}
+.pattern-path line{stroke:#8C3B2E;stroke-width:1;stroke-dasharray:3 3}
+@media(max-width:1220px){
+  .panel-body{grid-template-columns:1fr}
+  .side{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:1040px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="kicker"><span><b>SIX DEGREES OF SEPARATION</b> · 第 12 周综合实践</span><span>20265203032 刘贤贇 · 2026-12-03</span></div>
+  <div class="hero-body">
+    <div>
+      <h1><small>SOCIAL NETWORK · SMALL WORLD EXPERIMENT</small>
+      我与特朗普之间<br>隔着几条关系？</h1>
+      <p class="lede">六度分割理论（Milgram，1967）声称：在一个由 <em>N</em> 个节点组成的世界里，任意两个节点之间的最短路径平均长度约为 <em>log(N)</em>，即最多约 6 跳。本实验把“我 — 苏州大学研究生”与“美国前总统特朗普”放入同一个小型世界网络，由 <em>学术—智库—政治</em> 三条社群叠构成通路，用 BFS 搜索最短路径。结果：<em>恰好 6 跳</em>。</p>
+    </div>
+    <div class="stats" id="heroStats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" style="overflow:hidden">
+    <div class="panel-head">
+      <h2>关系网络 <span class="en">FORCE-DIRECTED GRAPH</span></h2>
+      <div style="font-size:10.5px;color:var(--muted)" id="info"></div>
+    </div>
+    <div class="panel-body">
+      <div class="graph-wrap">
+        <svg id="g" viewBox="0 0 1180 780">
+          <defs>
+            <pattern id="dash" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M0 6L6 0" stroke="#8C3B2E" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <g id="gEdge"></g><g id="gEdgeHit"></g><g id="gNode"></g><g id="gLabel"></g>
+        </svg>
+      </div>
+      <aside class="side">
+        <div class="sblock">
+          <h3>最短路径 <span id="pathHop"></span></h3>
+          <div id="pathSteps"></div>
+        </div>
+        <div class="sblock">
+          <h3>节点详情</h3>
+          <div id="sideDet"><div class="det"><div class="hint">悬停或点击节点查看。蓝圈 = 起点，红圈 = 终点。</div></div></div>
+        </div>
+        <div class="sblock">
+          <h3>度中心性 Top</h3>
+          <ul class="rank" id="rank"></ul>
+        </div>
+    <div class="sblock">
+          <h3>真实 / 虚构图例</h3>
+          <div class="leg-row" style="margin-bottom:6px">
+            <span><i style="background:#274B6D;border:1.6px solid #FFFEFA"></i>实线圈 = 真实公众人物/机构</span>
+          </div>
+          <div class="leg-row" style="margin-bottom:6px">
+            <span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="#A79D8B" stroke="#B1A794" stroke-width="1.4" stroke-dasharray="4 3"/></svg>虚线圈 = 虚构教学角色</span>
+          </div>
+          <div class="leg-row">
+            <span>角标「虚」= 虚构教学角色</span>
+            <span>角标「教」= 真实非公众</span>
+          </div>
+          <p style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6">35 个真实公众人物/机构 · 8 个虚构教学角色（如"王老师""张研究员"等模糊称呼为教学构造，不代表真实可查证人物）。</p>
+        </div>
+        <div class="sblock">
+          <h3>社群颜色</h3>
+          <div class="leg-row" id="comLeg"></div>
+          <h3 style="margin-top:8px">边类型颜色</h3>
+          <div class="edge-legend" id="edgeLeg"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="controls">
+      <div class="ctl"><label>视图</label><div class="seg" id="viewSeg">
+        <button data-v="all" class="on" id="btnAllView">全部节点</button><button data-v="path">只看路径 7 节点</button>
+      </div></div>
+      <div class="ctl"><label><input type="checkbox" id="ckLoop"> 路径自动轮播</label></div>
+      <div class="ctl"><label>物理模拟</label><div class="seg" id="simSeg">
+        <button data-v="on" class="on">运行</button><button data-v="off">暂停</button>
+      </div></div>
+      <div class="ctl"><label>标签</label><div class="seg" id="labSeg">
+        <button data-v="all">全部</button><button data-v="key" class="on">关键节点</button><button data-v="none">无</button>
+      </div></div>
+      <div class="ctl"><label><input type="checkbox" id="ckDirect" checked> 直接权重大</label></div>
+      <div class="spacer"></div>
+      <span class="lay" id="layInfo"></span>
+      <button class="b" id="btnReheat">重新布局</button>
+      <button class="b primary" id="btnPng">导出 PNG</button>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel pad">
+      <h2>小世界指标 <span class="en">METRICS</span></h2>
+      <div id="metrics"></div>
+      <p class="note" id="metricsNote">（动态生成）</p>
+    </div>
+    <div class="panel pad">
+      <h2>实验设计说明 <span class="en">DESIGN</span></h2>
+      <ul class="wiki">
+        <li><span class="dt">起点</span><span class="dd">刘贤贇（苏大研一）</span></li>
+        <li><span class="dt">终点</span><span class="dd">特朗普（美国第 45 任总统）</span></li>
+        <li><span class="dt">节点</span><span class="dd" id="wikiNN">45 个，分为 7 个社群</span></li>
+        <li><span class="dt">边</span><span class="dd" id="wikiEE">87 条，8 种关系类型</span></li>
+        <li><span class="dt">最短路径</span><span class="dd">BFS 搜索：恰好 6 跳，共 18 种变体</span></li>
+        <li><span class="dt">方法</span><span class="dd">力导向布局 + BFS + Brandes 介数 + Newman 模块化</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">六度分割综合实验 · 节点与关系为<b>教学演示构造</b> · 部分人物为虚构教学角色 · 不代表真实人物网络或实证关系 · 数据不应用于任何涉及个人/机构/政治判断的用途</footer>
+<div class="tip" id="tip"></div>
+<script>
+var DATA = {"nodes":[{"id":"LIU_Y","name":"刘贤贇","role":"我","group":"academia_cn","desc":"苏州大学研究生 · 数据科学与数字人文课程","deg":3,"betw":0.0,"isReal":"self","isRealLabel":"本人"},{"id":"DING_JY","name":"丁家友","role":"课程老师","group":"academia_cn","desc":"苏州大学社会学院 · 数据科学讲师 · 本课程授课者","deg":7,"betw":0.1757,"isReal":"private","isRealLabel":"真实非公众"},{"id":"SUDA_W","name":"王老师","role":"同事","group":"academia_cn","desc":"苏州大学社会学院 · 计算社会科学副教授","deg":5,"betw":0.0622,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"SUDA_L","name":"李教授","role":"同事","group":"academia_cn","desc":"苏州大学计算机学院 · 大数据方向教授","deg":4,"betw":0.0236,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"SUDA_Z","name":"张研究员","role":"同事","group":"academia_cn","desc":"苏州大学长三角研究中心 · 人文经济地理","deg":5,"betw":0.4161,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"SUDA_G","name":"高老师","role":"同事","group":"academia_cn","desc":"苏州大学马克思主义学院 · 政治学者","deg":4,"betw":0.195,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"PKU_ZH","name":"张维迎","role":"学者","group":"academia_cn","desc":"北京大学国家发展研究院 · 经济学","deg":6,"betw":0.3161,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"PKU_Y","name":"姚洋","role":"学者","group":"academia_cn","desc":"北京大学国家发展研究院 · 经济学","deg":5,"betw":0.4849,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"TSINGHUA_L","name":"李稻葵","role":"学者","group":"academia_cn","desc":"清华大学经管学院 · 经济学","deg":7,"betw":0.4167,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"FUDAN_S","name":"史正富","role":"学者","group":"academia_cn","desc":"复旦大学经济学系 · 经济学家","deg":2,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"NJU_Y","name":"颜晓峰","role":"学者","group":"academia_cn","desc":"南京大学社会学院 · 计算社会科学","deg":4,"betw":0.007,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"CAS_W","name":"王延中","role":"学者","group":"academia_cn","desc":"中国社科院社会学研究所","deg":3,"betw":0.0023,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"ACADEMY_LI","name":"李实","role":"学者","group":"academia_cn","desc":"北京师范大学 · 收入分配研究","deg":3,"betw":0.0109,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"US_WANG","name":"王绍光","role":"学者","group":"academia_us","desc":"耶鲁大学政治学系 · 中国政治","deg":5,"betw":0.0299,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"US_LIN","name":"林毅夫","role":"学者","group":"academia_us","desc":"世界银行前首席经济学家 · 北大学者","deg":7,"betw":0.1515,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"US_HUANG","name":"黄亚生","role":"学者","group":"academia_us","desc":"MIT 斯隆商学院 · 中国经济","deg":5,"betw":0.0588,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"US_ZHAO","name":"赵穗生","role":"学者","group":"academia_us","desc":"丹佛大学国际关系学院 · 中美关系","deg":4,"betw":0.0125,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"US_SAUND","name":"Saunders","role":"学者","group":"academia_us","desc":"华盛顿智库战略与国际研究中心","deg":3,"betw":0.0119,"isReal":"virtual","isRealLabel":"虚构教学角色"},{"id":"THINK_HERIT","name":"传统基金会","role":"智库","group":"thinktank","desc":"The Heritage Foundation · 特朗普核心政策智库","deg":10,"betw":0.5818,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"THINK_AEI","name":"美国企业研究所","role":"智库","group":"thinktank","desc":"AEI · 经济政策","deg":6,"betw":0.3245,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"THINK_BROOK","name":"布鲁金斯学会","role":"智库","group":"thinktank","desc":"Brookings Institution · 外交政策","deg":5,"betw":0.0464,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"THINK_CATO","name":"卡托研究所","role":"智库","group":"thinktank","desc":"Cato Institute · 自由主义智库","deg":2,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"TRUMP_JR","name":"小特朗普","role":"家人","group":"politics_us","desc":"Donald Trump Jr · 特朗普长子","deg":5,"betw":0.0916,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"KUSHNER","name":"库什纳","role":"女婿","group":"politics_us","desc":"Jared Kushner · 特朗普女婿 · 白宫高级顾问","deg":5,"betw":0.0662,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"IVANKA","name":"伊万卡","role":"女儿","group":"politics_us","desc":"Ivanka Trump · 特朗普女儿","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"PENCE","name":"彭斯","role":"副总统","group":"politics_us","desc":"Mike Pence · 特朗普任期内副总统","deg":2,"betw":0.0702,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"POMPEO","name":"蓬佩奥","role":"国务卿","group":"politics_us","desc":"Mike Pompeo · 特朗普任期内国务卿","deg":7,"betw":0.4168,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"NAVARRO","name":"纳瓦罗","role":"贸易顾问","group":"politics_us","desc":"Peter Navarro · 特朗普贸易委员会主任","deg":5,"betw":0.242,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"BOLTON","name":"博尔顿","role":"国安顾问","group":"politics_us","desc":"John Bolton · 特朗普前国安顾问","deg":4,"betw":0.1326,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"BARR","name":"巴尔","role":"司法部长","group":"politics_us","desc":"William Barr · 特朗普司法部长","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"GIULIANI","name":"朱利安尼","role":"律师","group":"politics_us","desc":"Rudy Giuliani · 特朗普私人律师","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MCCARTHY","name":"麦卡锡","role":"议长","group":"politics_us","desc":"Kevin McCarthy · 众议院共和党领袖","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"TRUMP","name":"特朗普","role":"终点","group":"politics_us","desc":"Donald Trump · 美国第 45 任总统 · 终点节点","deg":15,"betw":0.8186,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"BUS_BLOOM","name":"布隆伯格","role":"商人","group":"business","desc":"Michael Bloomberg · Bloomberg LP","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"BUS_MUSK","name":"马斯克","role":"商人","group":"business","desc":"Elon Musk · Tesla/X","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"BUS_ZUCK","name":"扎克伯格","role":"商人","group":"business","desc":"Mark Zuckerberg · Meta","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_XH","name":"新华社","role":"媒体","group":"media_cn","desc":"官方媒体","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_PEOPLE","name":"人民日报","role":"媒体","group":"media_cn","desc":"官方媒体","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_CCTV","name":"中央电视台","role":"媒体","group":"media_cn","desc":"官方媒体","deg":2,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_NYT","name":"纽约时报","role":"媒体","group":"media_us","desc":"The New York Times","deg":3,"betw":0.0153,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_WSJ","name":"华尔街日报","role":"媒体","group":"media_us","desc":"The Wall Street Journal","deg":2,"betw":0.0079,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_CNN","name":"CNN","role":"媒体","group":"media_us","desc":"CNN","deg":3,"betw":0.033,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_FOX","name":"福克斯新闻","role":"媒体","group":"media_us","desc":"Fox News","deg":3,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_TWITTER","name":"Twitter/X","role":"媒体","group":"media_us","desc":"X","deg":3,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"},{"id":"MED_FB","name":"Facebook","role":"媒体","group":"media_us","desc":"Meta","deg":1,"betw":0.0,"isReal":"public","isRealLabel":"真实公众人物/机构"}],"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","w":9},{"a":"LIU_Y","b":"SUDA_L","type":"teach","w":7},{"a":"LIU_Y","b":"SUDA_W","type":"teach","w":6},{"a":"DING_JY","b":"SUDA_W","type":"colleague","w":8},{"a":"DING_JY","b":"SUDA_L","type":"coauthor","w":7},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","w":7},{"a":"DING_JY","b":"SUDA_G","type":"colleague","w":5},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","w":6},{"a":"SUDA_L","b":"SUDA_W","type":"colleague","w":6},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","w":5},{"a":"DING_JY","b":"NJU_Y","type":"coauthor","w":8},{"a":"DING_JY","b":"CAS_W","type":"colleague","w":6},{"a":"SUDA_W","b":"NJU_Y","type":"coauthor","w":7},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","w":5},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","w":5},{"a":"SUDA_G","b":"PKU_ZH","type":"colleague","w":5},{"a":"SUDA_G","b":"ACADEMY_LI","type":"coauthor","w":5},{"a":"PKU_ZH","b":"PKU_Y","type":"colleague","w":8},{"a":"PKU_ZH","b":"TSINGHUA_L","type":"coauthor","w":7},{"a":"PKU_Y","b":"TSINGHUA_L","type":"colleague","w":7},{"a":"TSINGHUA_L","b":"FUDAN_S","type":"coauthor","w":7},{"a":"PKU_ZH","b":"FUDAN_S","type":"coauthor","w":6},{"a":"NJU_Y","b":"CAS_W","type":"coauthor","w":7},{"a":"NJU_Y","b":"ACADEMY_LI","type":"coauthor","w":6},{"a":"CAS_W","b":"ACADEMY_LI","type":"coauthor","w":6},{"a":"PKU_Y","b":"US_LIN","type":"colleague","w":9},{"a":"TSINGHUA_L","b":"US_LIN","type":"coauthor","w":8},{"a":"US_LIN","b":"US_WANG","type":"coauthor","w":8},{"a":"US_LIN","b":"US_HUANG","type":"coauthor","w":7},{"a":"US_WANG","b":"US_HUANG","type":"coauthor","w":7},{"a":"US_WANG","b":"US_ZHAO","type":"coauthor","w":6},{"a":"US_HUANG","b":"US_ZHAO","type":"coauthor","w":6},{"a":"US_ZHAO","b":"US_SAUND","type":"colleague","w":7},{"a":"US_SAUND","b":"THINK_BROOK","type":"consultant","w":8},{"a":"US_SAUND","b":"THINK_HERIT","type":"consultant","w":5},{"a":"US_WANG","b":"THINK_BROOK","type":"consultant","w":5},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","w":5},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","w":5},{"a":"US_LIN","b":"THINK_HERIT","type":"consultant","w":6},{"a":"US_LIN","b":"THINK_AEI","type":"consultant","w":5},{"a":"US_HUANG","b":"THINK_HERIT","type":"consultant","w":6},{"a":"THINK_HERIT","b":"THINK_AEI","type":"consultant","w":6},{"a":"THINK_HERIT","b":"THINK_CATO","type":"consultant","w":5},{"a":"THINK_BROOK","b":"THINK_AEI","type":"consultant","w":5},{"a":"THINK_HERIT","b":"NAVARRO","type":"consultant","w":9},{"a":"THINK_HERIT","b":"POMPEO","type":"consultant","w":8},{"a":"THINK_HERIT","b":"BOLTON","type":"consultant","w":7},{"a":"THINK_HERIT","b":"PENCE","type":"consultant","w":8},{"a":"THINK_AEI","b":"NAVARRO","type":"consultant","w":7},{"a":"THINK_AEI","b":"POMPEO","type":"consultant","w":7},{"a":"THINK_BROOK","b":"POMPEO","type":"consultant","w":5},{"a":"THINK_BROOK","b":"BOLTON","type":"consultant","w":5},{"a":"THINK_CATO","b":"NAVARRO","type":"consultant","w":6},{"a":"TRUMP","b":"TRUMP_JR","type":"relative","w":10},{"a":"TRUMP","b":"KUSHNER","type":"relative","w":10},{"a":"TRUMP","b":"IVANKA","type":"relative","w":10},{"a":"TRUMP","b":"PENCE","type":"campaign","w":9},{"a":"TRUMP","b":"POMPEO","type":"campaign","w":8},{"a":"TRUMP","b":"NAVARRO","type":"campaign","w":9},{"a":"TRUMP","b":"BOLTON","type":"campaign","w":8},{"a":"TRUMP","b":"BARR","type":"campaign","w":8},{"a":"TRUMP","b":"GIULIANI","type":"campaign","w":9},{"a":"TRUMP","b":"MCCARTHY","type":"campaign","w":7},{"a":"TRUMP_JR","b":"KUSHNER","type":"friendship","w":6},{"a":"KUSHNER","b":"POMPEO","type":"friendship","w":5},{"a":"MED_XH","b":"SUDA_G","type":"interview","w":3},{"a":"MED_CCTV","b":"PKU_ZH","type":"interview","w":4},{"a":"MED_CCTV","b":"TSINGHUA_L","type":"interview","w":4},{"a":"MED_PEOPLE","b":"PKU_ZH","type":"interview","w":3},{"a":"MED_NYT","b":"US_WANG","type":"interview","w":4},{"a":"MED_NYT","b":"US_LIN","type":"interview","w":4},{"a":"MED_NYT","b":"NAVARRO","type":"interview","w":5},{"a":"MED_WSJ","b":"US_HUANG","type":"interview","w":4},{"a":"MED_WSJ","b":"POMPEO","type":"interview","w":5},{"a":"MED_CNN","b":"US_ZHAO","type":"interview","w":4},{"a":"MED_CNN","b":"BOLTON","type":"interview","w":6},{"a":"MED_CNN","b":"POMPEO","type":"interview","w":6},{"a":"MED_FOX","b":"TRUMP","type":"friendship","w":9},{"a":"MED_FOX","b":"TRUMP_JR","type":"interview","w":7},{"a":"MED_FOX","b":"KUSHNER","type":"interview","w":6},{"a":"MED_TWITTER","b":"TRUMP","type":"campaign","w":9},{"a":"MED_FB","b":"TRUMP","type":"campaign","w":7},{"a":"MED_TWITTER","b":"TRUMP_JR","type":"campaign","w":6},{"a":"MED_TWITTER","b":"KUSHNER","type":"friendship","w":4},{"a":"BUS_BLOOM","b":"TRUMP","type":"friendship","w":4},{"a":"BUS_MUSK","b":"TRUMP_JR","type":"friendship","w":5},{"a":"BUS_ZUCK","b":"TRUMP","type":"interview","w":3}],"path":["LIU_Y","DING_JY","SUDA_Z","PKU_Y","THINK_HERIT","NAVARRO","TRUMP"],"pathEdges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","w":9,"typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","w":7,"typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","w":5,"typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","w":5,"typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"NAVARRO","type":"consultant","w":9,"typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","w":9,"typeName":"竞选团队","typeColor":"#8C3B2E"}],"paths":[{"idx":0,"path":["LIU_Y","DING_JY","SUDA_Z","PKU_Y","THINK_HERIT","NAVARRO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"NAVARRO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 丁家友 → 张研究员 → 姚洋 → 传统基金会 → 纳瓦罗 → 特朗普"},{"idx":1,"path":["LIU_Y","SUDA_L","SUDA_Z","PKU_Y","THINK_HERIT","NAVARRO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_L","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","typeName":"同事","typeColor":"#2F6B4F"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"NAVARRO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 同事 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 李教授 → 张研究员 → 姚洋 → 传统基金会 → 纳瓦罗 → 特朗普"},{"idx":2,"path":["LIU_Y","SUDA_W","SUDA_Z","PKU_Y","THINK_HERIT","NAVARRO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_W","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"NAVARRO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 王老师 → 张研究员 → 姚洋 → 传统基金会 → 纳瓦罗 → 特朗普"},{"idx":3,"path":["LIU_Y","DING_JY","SUDA_Z","TSINGHUA_L","THINK_AEI","NAVARRO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_AEI","b":"NAVARRO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 丁家友 → 张研究员 → 李稻葵 → 美国企业研究所 → 纳瓦罗 → 特朗普"},{"idx":4,"path":["LIU_Y","SUDA_L","SUDA_Z","TSINGHUA_L","THINK_AEI","NAVARRO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_L","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","typeName":"同事","typeColor":"#2F6B4F"},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_AEI","b":"NAVARRO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 同事 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 李教授 → 张研究员 → 李稻葵 → 美国企业研究所 → 纳瓦罗 → 特朗普"},{"idx":5,"path":["LIU_Y","SUDA_W","SUDA_Z","TSINGHUA_L","THINK_AEI","NAVARRO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_W","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_AEI","b":"NAVARRO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"NAVARRO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 王老师 → 张研究员 → 李稻葵 → 美国企业研究所 → 纳瓦罗 → 特朗普"},{"idx":6,"path":["LIU_Y","DING_JY","SUDA_Z","PKU_Y","THINK_HERIT","POMPEO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"POMPEO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"POMPEO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 丁家友 → 张研究员 → 姚洋 → 传统基金会 → 蓬佩奥 → 特朗普"},{"idx":7,"path":["LIU_Y","SUDA_L","SUDA_Z","PKU_Y","THINK_HERIT","POMPEO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_L","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","typeName":"同事","typeColor":"#2F6B4F"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"POMPEO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"POMPEO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 同事 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 李教授 → 张研究员 → 姚洋 → 传统基金会 → 蓬佩奥 → 特朗普"},{"idx":8,"path":["LIU_Y","SUDA_W","SUDA_Z","PKU_Y","THINK_HERIT","POMPEO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_W","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"POMPEO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"POMPEO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 王老师 → 张研究员 → 姚洋 → 传统基金会 → 蓬佩奥 → 特朗普"},{"idx":9,"path":["LIU_Y","DING_JY","SUDA_Z","TSINGHUA_L","THINK_AEI","POMPEO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_AEI","b":"POMPEO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"POMPEO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 丁家友 → 张研究员 → 李稻葵 → 美国企业研究所 → 蓬佩奥 → 特朗普"},{"idx":10,"path":["LIU_Y","SUDA_L","SUDA_Z","TSINGHUA_L","THINK_AEI","POMPEO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_L","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","typeName":"同事","typeColor":"#2F6B4F"},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_AEI","b":"POMPEO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"POMPEO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 同事 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 李教授 → 张研究员 → 李稻葵 → 美国企业研究所 → 蓬佩奥 → 特朗普"},{"idx":11,"path":["LIU_Y","SUDA_W","SUDA_Z","TSINGHUA_L","THINK_AEI","POMPEO","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_W","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"TSINGHUA_L","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"TSINGHUA_L","b":"THINK_AEI","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_AEI","b":"POMPEO","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"POMPEO","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 王老师 → 张研究员 → 李稻葵 → 美国企业研究所 → 蓬佩奥 → 特朗普"},{"idx":12,"path":["LIU_Y","DING_JY","SUDA_Z","PKU_Y","THINK_HERIT","BOLTON","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"BOLTON","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"BOLTON","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 丁家友 → 张研究员 → 姚洋 → 传统基金会 → 博尔顿 → 特朗普"},{"idx":13,"path":["LIU_Y","SUDA_L","SUDA_Z","PKU_Y","THINK_HERIT","BOLTON","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_L","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","typeName":"同事","typeColor":"#2F6B4F"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"BOLTON","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"BOLTON","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 同事 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 李教授 → 张研究员 → 姚洋 → 传统基金会 → 博尔顿 → 特朗普"},{"idx":14,"path":["LIU_Y","SUDA_W","SUDA_Z","PKU_Y","THINK_HERIT","BOLTON","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_W","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"BOLTON","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"BOLTON","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 王老师 → 张研究员 → 姚洋 → 传统基金会 → 博尔顿 → 特朗普"},{"idx":15,"path":["LIU_Y","DING_JY","SUDA_Z","PKU_Y","THINK_HERIT","PENCE","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"DING_JY","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"DING_JY","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"PENCE","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"PENCE","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 丁家友 → 张研究员 → 姚洋 → 传统基金会 → 彭斯 → 特朗普"},{"idx":16,"path":["LIU_Y","SUDA_L","SUDA_Z","PKU_Y","THINK_HERIT","PENCE","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_L","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_L","b":"SUDA_Z","type":"colleague","typeName":"同事","typeColor":"#2F6B4F"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"PENCE","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"PENCE","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 同事 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 李教授 → 张研究员 → 姚洋 → 传统基金会 → 彭斯 → 特朗普"},{"idx":17,"path":["LIU_Y","SUDA_W","SUDA_Z","PKU_Y","THINK_HERIT","PENCE","TRUMP"],"hop":6,"edges":[{"a":"LIU_Y","b":"SUDA_W","type":"teach","typeName":"授课","typeColor":"#274B6D"},{"a":"SUDA_W","b":"SUDA_Z","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"SUDA_Z","b":"PKU_Y","type":"coauthor","typeName":"合著","typeColor":"#1F5C5B"},{"a":"PKU_Y","b":"THINK_HERIT","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"THINK_HERIT","b":"PENCE","type":"consultant","typeName":"政策咨询","typeColor":"#8C3B2E"},{"a":"PENCE","b":"TRUMP","type":"campaign","typeName":"竞选团队","typeColor":"#8C3B2E"}],"edgeSeq":"授课 → 合著 → 合著 → 政策咨询 → 政策咨询 → 竞选团队","nodesNames":"刘贤贇 → 王老师 → 张研究员 → 姚洋 → 传统基金会 → 彭斯 → 特朗普"}],"communities":{"academia_cn":["学术·国内","#274B6D"],"academia_us":["学术·海外","#2F6B4F"],"thinktank":["智库","#6B5B7A"],"politics_us":["政治·美国","#8C3B2E"],"business":["商界","#A8823C"],"media_cn":["媒体·国内","#1F5C5B"],"media_us":["媒体·美国","#B08A3E"]},"edgeTypes":{"teach":["授课","#274B6D"],"colleague":["同事","#2F6B4F"],"coauthor":["合著","#1F5C5B"],"consultant":["政策咨询","#8C3B2E"],"interview":["采访","#A8823C"],"friendship":["私交","#8C6D3F"],"relative":["家人","#8C3B2E"],"campaign":["竞选团队","#8C3B2E"]},"metrics":{"N":45,"E":87,"density":0.0879,"avgDeg":3.87,"C":0.3123,"CRand":0.0879,"sigma":3.55,"L":3.495,"diameter":8,"startHop":6,"numShortestPaths":18,"numShortestUniqueEdgeSets":18}};
+var NS = 'http://www.w3.org/2000/svg';
+var W = 1180, H = 780;
+var COM = DATA.communities, ETYPE = DATA.edgeTypes;
+var NODES = DATA.nodes, EDGES = DATA.edges;
+var MET = DATA.metrics;
+var PATHS = DATA.paths;                // 多条最短路径
+var PATH = DATA.path;                  // 当前高亮路径（默认 0）
+var CUR_PATH_IDX = 0;
+var CUR_PATH = PATHS[CUR_PATH_IDX];
+var PATH_EDGE = new Set(CUR_PATH.edges.map(function(e){return e.a+'|'+e.b;}));
+
+// 初始化位置
+NODES.forEach(function(n,i){
+  var grp = n.group;
+  var r = (grp==='politics_us')?320:(grp==='thinktank')?260:(grp==='business')?280:(grp==='media_us')?300:(grp==='academia_us'||grp==='media_cn')?360:440;
+  var a = Math.random()*Math.PI*2;
+  n.x = W/2 + r*Math.cos(a) + (Math.random()-.5)*30;
+  n.y = H/2 + r*Math.sin(a) + (Math.random()-.5)*30;
+  n.vx = n.vy = 0; n.fx = n.fy = null;
+});
+var ADJ = {}, NID = {};
+NODES.forEach(function(n){ ADJ[n.id]=[]; NID[n.id]=n; });
+EDGES.forEach(function(e){ ADJ[e.a].push(e); ADJ[e.b].push({a:e.b,b:e.a,type:e.type,w:e.w}); });
+
+// ---------- 力导向 ----------
+function simulate(){
+  // "只看路径"模式：把所有节点钉住，路径 7 节点排成水平直链
+  if(VIEW==='path'){
+    var x0=90, x1=W-90, y0=H/2;
+    // 释放之前所有钉住（否则后续切回 all 会卡住）
+    NODES.forEach(function(n){ n.fx = n.fx === null ? null : n.fx; });
+    var step=(x1-x0)/(PATH.length-1);
+    PATH.forEach(function(id,i){
+      var n=NID[id]; n.x=x0+step*i; n.y=y0+Math.sin(i*0.7)*14;
+      n.vx=0; n.vy=0; n.fx=n.x; n.fy=n.y;
+    });
+    return;
+  }
+  // 切回 all 时，释放所有钉住节点
+  NODES.forEach(function(n){ if(n.fx!==null && PATH.indexOf(n.id)<0){ n.fx=null; n.fy=null; } });
+  var C = 0.012, K = Math.sqrt(W*H/NODES.length), REP = K*K/2.4, SPR = K*0.09;
+  var cx=0, cy=0; NODES.forEach(function(n){ cx+=n.x; cy+=n.y; }); cx/=NODES.length; cy/=NODES.length;
+  for(var i=0;i<NODES.length;i++){
+    var ni=NODES[i];
+    for(var j=i+1;j<NODES.length;j++){
+      var nj=NODES[j];
+      var dx=ni.x-nj.x, dy=ni.y-nj.y, d2=dx*dx+dy*dy, d=Math.sqrt(d2)||0.1;
+      var f=REP/d2*0.95; var fx=f*dx/d, fy=f*dy/d;
+      if(ni.fx===null){ ni.vx+=fx; ni.vy+=fy; }
+      if(nj.fx===null){ nj.vx-=fx; nj.vy-=fy; }
+    }
+  }
+  EDGES.forEach(function(e){
+    var a=NID[e.a], b=NID[e.b];
+    var dx=a.x-b.x, dy=a.y-b.y, d=Math.sqrt(dx*dx+dy*dy)||0.1;
+    var f=(d-SPR)*0.1, fx=f*dx/d, fy=f*dy/d;
+    if(a.fx===null){ a.vx-=fx; a.vy-=fy; }
+    if(b.fx===null){ b.vx+=fx; b.vy+=fy; }
+  });
+  NODES.forEach(function(n){
+    if(n.fx!==null){ n.x=n.fx; n.y=n.fy; n.vx*=0.3; n.vy*=0.3; return; }
+    n.vx += (cx-n.x)*0.002; n.vy += (cy-n.y)*0.002;
+    n.vx*=0.86; n.vy*=0.86;
+    var vmag=Math.hypot(n.vx,n.vy);
+    if(vmag>TEMP){ n.vx=n.vx/vmag*TEMP; n.vy=n.vy/vmag*TEMP; }
+    n.x+=n.vx; n.y+=n.vy;
+    if(n.x<40){n.x=40;n.vx*=-0.4;}
+    if(n.x>W-40){n.x=W-40;n.vx*=-0.4;}
+    if(n.y<40){n.y=40;n.vy*=-0.4;}
+    if(n.y>H-40){n.y=H-40;n.vy*=-0.4;}
+  });
+  TEMP*=0.992; if(TEMP<0.1) TEMP=0.1;
+  ITER++;
+}
+var ITER=0, TEMP=15;
+for(var _i=0;_i<280;_i++) simulate();
+
+// ---------- 渲染 ----------
+var VIEW='all', LABEL='key', SIM=true, DIRECT=true, SEL_NODE=null;
+var GRP_FILTER = null;  // null=全部，否则=社群key数组（比如['academia_cn','thinktank']）
+
+function colorOf(g){ return {'academia_cn':'#274B6D','academia_us':'#2F6B4F','thinktank':'#6B5B7A',
+  'politics_us':'#8C3B2E','business':'#A8823C','media_cn':'#1F5C5B','media_us':'#B08A3E'}[g]||'#445059'; }
+function edgeColor(t){ return ETYPE[t]?ETYPE[t][1]:'#B1A794'; }
+function nodeR(n){ var r=4+Math.min(15, n.deg*1.3); if(n.id==='LIU_Y'||n.id==='TRUMP') r=Math.max(r,12); return r; }
+function showNode(n){
+  if(VIEW==='path') return PATH.indexOf(n.id)>=0;
+  if(GRP_FILTER){ return GRP_FILTER.indexOf(n.group)>=0; }
+  return true;
+}
+function showEdge(e){
+  if(VIEW==='path'){ var k1=e.a+'|'+e.b, k2=e.b+'|'+e.a; return PATH_EDGE.has(k1)||PATH_EDGE.has(k2); }
+  if(GRP_FILTER){ var a=NID[e.a], b=NID[e.b]; return GRP_FILTER.indexOf(a.group)>=0 && GRP_FILTER.indexOf(b.group)>=0; }
+  return true;
+}
+function showLabel(n){
+  if(LABEL==='none') return false;
+  if(LABEL==='all') return true;
+  if(PATH.indexOf(n.id)>=0) return true;
+  if(n.id==='TRUMP'||n.id==='LIU_Y') return true;
+  if(n.betw>=0.2) return true;
+  if(n.deg>=7) return true;
+  return false;
+}
+
+// 标签 → 视觉样式
+function realTagStyle(n){
+  var r = n.isReal;
+  if(r==='virtual') return {strokeDasharray:'4 3', stroke:'#B1A794', strokeW:1.4, badge:'虚', badgeColor:'#A79D8B'};
+  if(r==='private') return {strokeDasharray:'1 2', stroke:'#7C7466', strokeW:1.2, badge:'教', badgeColor:'#7C7466'};
+  if(r==='self')    return {strokeDasharray:'',     stroke:'#1A4165', strokeW:1.8, badge:'本', badgeColor:'#1A4165'};
+  /* public */       return {strokeDasharray:'',     stroke:'#FFFEFA', strokeW:1.6, badge:'',  badgeColor:''};
+}
+
+function render(){
+  // 边
+  var se='', sh='';
+  EDGES.forEach(function(e){
+    if(!showEdge(e)) return;
+    var a=NID[e.a], b=NID[e.b];
+    var k1=e.a+'|'+e.b, k2=e.b+'|'+e.a;
+    var isPath = PATH_EDGE.has(k1)||PATH_EDGE.has(k2);
+    var w = DIRECT ? (e.w/10*4+0.4) : (0.6 + e.w/10*0.8);
+    var op = isPath?0.95:0.15 + e.w/24*0.14;
+    var col = isPath?'#8C3B2E':edgeColor(e.type);
+    if(isPath){
+      // 动画虚线
+      se+='<path class="edge path" d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'" stroke="'+col+'" stroke-width="3.4" opacity="0.95" stroke-linecap="round">'
+        +'<animate attributeName="stroke-dasharray" values="1 9; 10 0" dur="1.6s" repeatCount="indefinite"/>'
+        +'</path>';
+    }
+    se+='<path class="edge" d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'" stroke="'+col+'" stroke-width="'+w.toFixed(2)+'" opacity="'+op.toFixed(2)+'"/>';
+    sh+='<path class="ehit" data-a="'+e.a+'" data-b="'+e.b+'" d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'"/>';
+  });
+  document.getElementById('gEdge').innerHTML = se;
+  document.getElementById('gEdgeHit').innerHTML = sh;
+  // 节点
+  var sn='', sl='';
+  NODES.forEach(function(n){
+    if(!showNode(n)) return;
+    var r=nodeR(n), col=colorOf(n.group);
+    var isPath=PATH.indexOf(n.id)>=0;
+    var isStart=n.id==='LIU_Y', isEnd=n.id==='TRUMP';
+    var rs = realTagStyle(n);
+    var cls='node'+(isPath?' path':'')+(isStart?' start':'')+(isEnd?' end':'');
+    sn+='<g class="'+cls+'" data-id="'+n.id+'">';
+    if(SEL_NODE===n.id) sn+='<circle cx="'+n.x+'" cy="'+n.y+'" r="'+(r+4.5)+'" fill="none" stroke="#202A30" stroke-width="1.3"/>';
+    if(isStart||isEnd){
+      // 脉动环
+      sn+='<circle cx="'+n.x+'" cy="'+n.y+'" r="'+(r+5)+'" fill="none" stroke="'+(isStart?'#274B6D':'#8C3B2E')+'" stroke-width="1" opacity="0.55">'
+        +'<animate attributeName="r" from="'+(r+2)+'" to="'+(r+11)+'" dur="2.2s" repeatCount="indefinite"/>'
+        +'<animate attributeName="opacity" from="0.5" to="0" dur="2.2s" repeatCount="indefinite"/>'
+        +'</circle>';
+    }
+    // 主体圆——虚构角色用虚线边
+    var dashAttr = rs.strokeDasharray ? ' stroke-dasharray="'+rs.strokeDasharray+'"' : '';
+    sn+='<circle cx="'+n.x+'" cy="'+n.y+'" r="'+r.toFixed(1)+'" fill="'+col+'" opacity="0.94"'
+      +' stroke="'+rs.stroke+'" stroke-width="'+rs.strokeW+'"'+dashAttr+'/>';
+    // 虚构/教学 badge
+    if(rs.badge){
+      var bx = n.x + r*0.75, by = n.y - r*0.85;
+      sn+='<circle cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="6" fill="'+rs.badgeColor+'" opacity="0.9"/>';
+      sn+='<text x="'+bx.toFixed(1)+'" y="'+(by+3.5).toFixed(1)+'" text-anchor="middle" font-family="var(--mono)" font-size="8" fill="#FFFEFA" font-weight="600">'+rs.badge+'</text>';
+    }
+    sn+='<title>'+n.name+'（'+n.role+'）· '+n.isRealLabel+' · 度 '+n.deg+' · 介数 '+n.betw+'</title></g>';
+  });
+  // 标签避让
+  var boxes=[];
+  NODES.forEach(function(n){
+    if(!showLabel(n)||!showNode(n)) return;
+    var r=nodeR(n), isPath=PATH.indexOf(n.id)>=0;
+    var lcls='label'+(isPath?' path':'')+(n.id==='LIU_Y'?' start':'')+(n.id==='TRUMP'?' end':'');
+    var nm=n.name;
+    var w=nm.length*10+4, h=11;
+    // 在节点周围 8 方向寻找最近无碰撞点
+    var dirs=[[1,0],[0,-1],[-1,0],[0,1],[0.7,-0.7],[-0.7,-0.7],[-0.7,0.7],[0.7,0.7]];
+    var dists=[14,22,32,44,56];
+    var best=null, bestC=1e9;
+    for(var di=0;di<dists.length && !best;di++){
+      for(var ai=0;ai<dirs.length;ai++){
+        var dx=dirs[ai][0]*dists[di], dy=dirs[ai][1]*dists[di];
+        var bx=n.x+dx-w/2, by=n.y+dy-9, bx2=bx+w, by2=by+h;
+        var cost=Math.abs(dx)+Math.abs(dy);
+        // 碰撞检测
+        var hit=false;
+        for(var q=0;q<boxes.length;q++){
+          var q=boxes[q];
+          if(bx<q[2]&&bx2>q[0]&&by<q[3]&&by2>q[1]){ hit=true; cost+=50; break; }
+        }
+        if(bx<6||bx2>W-6||by<6||by2>H-6){ cost+=100; }
+        if(cost<bestC){ bestC=cost; best=[bx+w/2, n.y+dy+2, n.x, n.y]; if(!hit&&bx>6&&bx2<W-6) break; }
+      }
+    }
+    if(best){
+      boxes.push([best[0]-w/2, best[1]-10, best[0]+w/2, best[1]+2]);
+      // 引线
+      var ex=n.x+(best[2]-n.x)*0.75, ey=n.y+(best[3]-n.y)*0.75;
+      if(Math.hypot(best[0]-best[2],best[1]-best[3])>12)
+        sl+='<path d="M'+best[2].toFixed(1)+' '+best[3].toFixed(1)+'L'+ex.toFixed(1)+' '+ey.toFixed(1)+'" stroke="#B9AF9A" stroke-width=".6" opacity=".55"/>';
+      sl+='<text class="'+lcls+'" x="'+best[0].toFixed(1)+'" y="'+best[1].toFixed(1)+'">'+nm+'</text>';
+    }
+  });
+  document.getElementById('gNode').innerHTML=sn;
+  document.getElementById('gLabel').innerHTML=sl;
+  document.getElementById('layInfo').textContent='迭代 '+ITER+' · 温度 '+TEMP.toFixed(2);
+}
+
+// ---------- 路径面板 ----------
+function renderPathPanel(){
+  var ph=document.getElementById('pathHop');
+  ph.textContent='6 跳（6°）· '+MET.numShortestPaths+' 条最短路径';
+  // 路径选择
+  var html='<select id="pathSel" style="margin-bottom:8px;font-size:10px;padding:3px 4px;border:1px solid var(--line2);border-radius:2px;width:100%">';
+  PATHS.forEach(function(p,i){
+    html+='<option value="'+i+'"'+(i===CUR_PATH_IDX?' selected':'')+'>路径 #'+(i+1)+'：'+p.edgeSeq+'</option>';
+  });
+  html+='</select>';
+  html+='<div style="font-size:10px;color:var(--muted);margin-bottom:6px">当前：路径 #'+(CUR_PATH_IDX+1)+'（18 种不同边集合之一）</div>';
+  html+='<div id="pathSteps">';
+  CUR_PATH.path.forEach(function(id,i){
+    var n=NID[id], isStart=i===0, isEnd=i===CUR_PATH.path.length-1;
+    var etype=i>0?CUR_PATH.edges[i-1]:null, etname=etype?ETYPE[etype.type][0]:'';
+    html+='<div class="pathstep '+(isStart?'first':'')+(isEnd?' last':'')+'">'
+      +'<div class="i">'+i+'</div>'
+      +'<div><div class="nm">'+n.name+'</div><div class="role">'+n.role+'</div></div>'
+      +'<div class="et">'+etname+'</div></div>';
+  });
+  html+='</div>';
+  document.getElementById('pathSteps').innerHTML=html;
+  var sel=document.getElementById('pathSel');
+  if(sel) sel.onchange=function(){ switchPath(+this.value); };
+}
+function switchPath(idx){
+  CUR_PATH_IDX=idx; CUR_PATH=PATHS[idx];
+  PATH_EDGE=new Set(CUR_PATH.edges.map(function(e){return e.a+'|'+e.b;}));
+  PATH=CUR_PATH.path;
+  renderPathPanel(); render(); renderDet(SEL_NODE);
+}
+
+// ---------- 度中心性 / 介数中心性 Top ----------
+function renderRank(){
+  var which=document.getElementById('rankSel');
+  var by = which?which.value:'betw';
+  var arr=NODES.slice().sort(function(a,b){return by==='betw'?(b.betw-a.betw):(b.deg-a.deg);}).slice(0,14);
+  var unit = by==='betw'?'':' 度';
+  document.getElementById('rank').innerHTML=arr.map(function(n){
+    return '<li data-id="'+n.id+'"><span class="i">'+(by==='betw'?n.betw.toFixed(2):n.deg)+unit+'</span>'
+      +'<span class="nm">'+n.name+'<span class="grp">'+(COM[n.group]?COM[n.group][0]:n.group)+'</span></span>'
+      +'<span class="v" style="font-size:9px;color:#B1A794">'+(n.id==='TRUMP'?'终点':(n.id==='LIU_Y'?'起点':''))+'</span></li>';
+  }).join('');
+}
+
+function renderHero(){
+  document.getElementById('heroStats').innerHTML=[
+    [MET.N,'节点'],[MET.E,'边'],[MET.startHop+' 跳','最短路径'],
+    [MET.numShortestPaths+' 条','6° 变体'],[MET.sigma.toFixed(2),'σ 小世界']
+  ].map(function(x){return '<div class="stat"><b>'+x[0]+'</b><i>'+x[1]+'</i></div>';}).join('');
+}
+function renderMetrics(){
+  document.getElementById('metrics').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:11px">'
+    +'<div><div class="kv"><span>局部聚类系数 C</span><b>'+MET.C.toFixed(3)+'</b></div>'
+    +'<div class="kv"><span>随机图 C_rand</span><b>'+MET.CRand.toFixed(3)+'</b></div>'
+    +'<div class="kv"><span>小世界 σ = C/C_rand</span><b>'+MET.sigma.toFixed(2)+(MET.sigma>1?' > 1 ✓':' ≤ 1 ✗')+'</b></div>'
+    +'<div class="kv"><span>图直径 D</span><b>'+MET.diameter+' 跳</b></div></div>'
+    +'<div><div class="kv"><span>平均最短路径 L</span><b>'+MET.L.toFixed(2)+' 跳</b></div>'
+    +'<div class="kv"><span>网络密度</span><b>'+MET.density.toFixed(3)+'</b></div>'
+    +'<div class="kv"><span>平均度</span><b>'+MET.avgDeg.toFixed(2)+'</b></div>'
+    +'<div class="kv"><span>最短路径变体</span><b>'+MET.numShortestPaths+' 条 6°</b></div></div></div>';
+  // 动态生成 note
+  var note = '';
+  if(MET.sigma>1){ note = 'σ = '+MET.sigma.toFixed(2)+' > 1，满足 Watts-Strogatz 小世界判据；C = '+MET.C.toFixed(2)+' 明显高于随机图 C_rand = '+MET.CRand.toFixed(2)+'，L = '+MET.L.toFixed(1)+' 跳远小于随机图理论值 log('+MET.N+') ≈ '+(Math.log(MET.N)/Math.log(2)).toFixed(1)+'。'; }
+  else{ note = 'σ = '+MET.sigma.toFixed(2)+' ≤ 1，未达小世界判据，但 C = '+MET.C.toFixed(2)+' 仍有局部聚类。'; }
+  document.getElementById('metricsNote').textContent = note;
+  document.getElementById('wikiNN').textContent = MET.N+' 个，分为 '+Object.keys(COM).length+' 个社群';
+  var etNames = Object.keys(ETYPE).map(function(k){return ETYPE[k][0];}).join('、');
+  document.getElementById('wikiEE').textContent = MET.E+' 条，'+Object.keys(ETYPE).length+' 种关系类型（'+etNames+'）';
+  document.getElementById('btnAllView').textContent = '全部 '+MET.N+' 节点';
+}
+function renderComLeg(){
+  var s='', chk='';
+  Object.keys(COM).forEach(function(k){
+    s+='<span><i style="background:'+COM[k][1]+'"></i>'+COM[k][0]+'</span>';
+    chk+='<label style="display:inline-flex;align-items:center;gap:3px;margin-right:10px;font-size:10px;color:var(--ink2)"><input type="checkbox" class="ckGrp" value="'+k+'" checked style="accent-color:'+COM[k][1]+'">'+COM[k][0]+'</label>';
+  });
+  document.getElementById('comLeg').innerHTML=s;
+  // 在社群图例下方追加过滤控件
+  var h = document.getElementById('comLeg').parentElement;
+  var old = document.getElementById('grpFilter');
+  if(old) old.remove();
+  var fb = document.createElement('div');
+  fb.id='grpFilter';
+  fb.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)';
+  fb.innerHTML = '<div style="font-size:10px;letter-spacing:.1em;color:var(--muted);margin-bottom:4px">显示社群（留空=全部）</div>'+chk;
+  h.appendChild(fb);
+  // 绑定事件
+  fb.querySelectorAll('.ckGrp').forEach(function(cb){
+    cb.onchange = function(){
+      var all=false, grps=[];
+      fb.querySelectorAll('.ckGrp').forEach(function(x){ if(x.checked){ grps.push(x.value); } });
+      GRP_FILTER = grps.length===Object.keys(COM).length ? null : grps;
+      render();
+    };
+  });
+  var se=''; Object.keys(ETYPE).forEach(function(k){ se+='<span><em style="background:'+ETYPE[k][1]+'"></em>'+ETYPE[k][0]+'</span>'; });
+  document.getElementById('edgeLeg').innerHTML=se;
+}
+
+function renderDet(id){
+  if(!id){ document.getElementById('sideDet').innerHTML='<div class="det"><div class="hint">悬停或点击节点查看。<br>• 实线圈 = 真实公众人物/机构<br>• 虚线圈 = 虚构教学角色<br>• 角标「虚」= 虚构教学角色，「教」= 真实非公众<br>• 蓝圈 = 起点，红圈 = 终点</div></div>'; return; }
+  var n=NID[id]; var grp=COM[n.group]?COM[n.group][0]:n.group;
+  var neigh=ADJ[n.id]; var neighNames=neigh.map(function(e){ return NID[(e.a===n.id)?e.b:e.a].name; });
+  var onPath = PATH.indexOf(id)>=0; var pathStep = PATH.indexOf(id);
+  // 真实/虚构标识行
+  var realTag = '';
+  if(n.isReal==='virtual') realTag = '<div style="margin-top:8px;padding:6px 8px;background:#F8F4E8;border-left:3px solid #A79D8B;font-size:10px;color:#6B6250;line-height:1.6">⚠ 此节点为<b>虚构教学角色</b>，用于演示六度分割的教学构造，并非真实可查证的公众人物。</div>';
+  else if(n.isReal==='private') realTag = '<div style="margin-top:8px;padding:6px 8px;background:#F8F4E8;border-left:3px solid #7C7466;font-size:10px;color:#58503F;line-height:1.6">· 真实存在的个人，但<b>非公众人物</b>（如课程老师）。</div>';
+  else if(n.isReal==='self') realTag = '<div style="margin-top:8px;padding:6px 8px;background:#E8EEF5;border-left:3px solid #1A4165;font-size:10px;color:#1A4165;line-height:1.6">· 实验发起者本人 · 苏州大学研究生。</div>';
+  document.getElementById('sideDet').innerHTML =
+    '<div class="det"><div class="dn">'+n.name+'</div>'
+    +'<div class="role">'+n.role+' · '+grp+' · <b>'+n.isRealLabel+'</b></div>'
+    +'<div class="kv"><span>简介</span><b style="font-weight:400;color:var(--ink2);text-align:right;max-width:60%">'+n.desc+'</b></div>'
+    +'<div class="kv"><span>度中心性</span><b>'+n.deg+'</b></div>'
+    +'<div class="kv"><span>介数中心性</span><b>'+n.betw.toFixed(4)+(n.betw>=0.3?' （桥接节点）':'')+'</b></div>'
+    +'<div class="kv"><span>邻居数</span><b>'+neigh.length+' · '+neighNames.slice(0,8).join('、')+(neighNames.length>8?' …':'')+'</b></div>'
+    +'<div class="kv"><span>在最短路径上？</span><b style="color:'+(onPath?'#8C3B2E':'#A79D8B')+'">'+(onPath?'是，第 '+pathStep+' 步':'否')+'</b></div>'
+    +realTag
+    +'</div>';
+}
+
+// ---------- 交互 ----------
+var tip = document.getElementById('tip');
+function showTip(html,ev){ tip.innerHTML=html; tip.style.display='block';
+  var x=ev.clientX+14, y=ev.clientY+14, r=tip.getBoundingClientRect();
+  if(x+r.width>innerWidth-12) x=ev.clientX-r.width-14;
+  if(y+r.height>innerHeight-12) y=ev.clientY-r.height-14;
+  tip.style.left=x+'px'; tip.style.top=y+'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+document.getElementById('g').addEventListener('mousemove', function(ev){
+  var t=ev.target, grp=t.closest?t.closest('.node'):null;
+  if(grp){ var n=NID[grp.getAttribute('data-id')]; if(n){
+    var tagLine = '';
+    if(n.isReal==='virtual') tagLine = '\n⚠ 虚构教学角色，非真实公众人物';
+    else if(n.isReal==='private') tagLine = '\n· 真实存在但非公众人物';
+    else if(n.isReal==='self') tagLine = '\n· 实验发起者本人';
+    showTip('<b>'+n.name+'</b>\n'+n.role+' · '+COM[n.group][0]+tagLine+'\n度 '+n.deg+' · 介数 '+n.betw.toFixed(3)+'\n点击固定；拖移动', ev); return; } }
+  hideTip();
+});
+document.getElementById('g').addEventListener('mouseleave', hideTip);
+document.getElementById('g').addEventListener('click', function(ev){
+  var t=ev.target.closest?t.closest('.node'):null;
+  if(t){ var id=t.getAttribute('data-id'); SEL_NODE=(SEL_NODE===id)?null:id; renderDet(SEL_NODE); render(); return; }
+  SEL_NODE=null; renderDet(null); render();
+});
+document.getElementById('rank').addEventListener('click', function(ev){
+  var li=ev.target.closest?ev.target.closest('li'):null;
+  if(li){ SEL_NODE=li.getAttribute('data-id'); renderDet(SEL_NODE); render(); }
+});
+document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ SEL_NODE=null; renderDet(null); render(); } });
+
+// 拖拽
+var dragId=null;
+document.getElementById('g').addEventListener('mousedown', function(ev){
+  var t=ev.target.closest?t.closest('.node'):null; if(!t) return;
+  dragId=t.getAttribute('data-id'); var n=NID[dragId];
+  var pt=document.getElementById('g').createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
+  var loc=pt.matrixTransform(document.getElementById('g').getScreenCTM().inverse());
+  n.fx=loc.x; n.fy=loc.y;
+});
+document.addEventListener('mousemove', function(ev){
+  if(!dragId) return; var n=NID[dragId];
+  var pt=document.getElementById('g').createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
+  var loc=pt.matrixTransform(document.getElementById('g').getScreenCTM().inverse());
+  n.fx=loc.x; n.fy=loc.y;
+});
+document.addEventListener('mouseup', function(){ if(dragId){ NID[dragId].fx=null; NID[dragId].fy=null; dragId=null; } });
+
+// 控件
+function bindSeg(id, cb){
+  document.getElementById(id).addEventListener('click', function(ev){
+    var b=ev.target.closest?ev.target.closest('button'):null; if(!b) return;
+    document.querySelectorAll('#'+id+' button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on'); cb(b.getAttribute('data-v'));
+  });
+}
+bindSeg('viewSeg', function(v){ VIEW=v; for(var _i=0;_i<3;_i++) simulate(); render(); });
+bindSeg('simSeg', function(v){ SIM=(v==='on'); });
+bindSeg('labSeg', function(v){ LABEL=v; render(); });
+document.getElementById('ckDirect').addEventListener('change', function(ev){ DIRECT=ev.target.checked; render(); });
+document.getElementById('btnReheat').addEventListener('click', function(){
+  NODES.forEach(function(n){
+    var a=Math.random()*Math.PI*2, r=250+Math.random()*140;
+    n.x=W/2+r*Math.cos(a); n.y=H/2+r*Math.sin(a); n.vx=n.vy=0; n.fx=null; n.fy=null;
+  });
+  TEMP=18; ITER=0; SIM=true;
+});
+document.getElementById('btnPng').addEventListener('click', function(){
+  var svg=document.getElementById('g').cloneNode(true); svg.setAttribute('xmlns',NS);
+  var r=document.createElementNS(NS,'rect'); r.setAttribute('width',W); r.setAttribute('height',H); r.setAttribute('fill','#F5F1E7');
+  svg.insertBefore(r,svg.firstChild);
+  var str=new XMLSerializer().serializeToString(svg), img=new Image(), scale=2;
+  img.onload=function(){
+    var cv=document.createElement('canvas'); cv.width=W*scale; cv.height=H*scale;
+    var ctx=cv.getContext('2d'); ctx.fillStyle='#F5F1E7'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(img,0,0,cv.width,cv.height);
+    var a=document.createElement('a'); a.download='六度分割_我与特朗普.png'; a.href=cv.toDataURL('image/png'); a.click();
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+});
+
+// ---------- 初始化 ----------
+renderHero(); renderPathPanel(); renderComLeg(); renderMetrics(); renderRank(); renderDet(null); render();
+// 把 rankSel 控件挂到列表上方（在 HTML 里加）
+var info=document.getElementById('info');
+info.textContent='当前路径 '+MET.startHop+' 跳 · 共 '+MET.numShortestPaths+' 条 6° 变体 · 介数桥梁='+NODES.slice().sort(function(a,b){return b.betw-a.betw;}).slice(0,3).map(function(n){return n.name;}).join('/');
+var statRow=document.getElementById('rank').parentElement;
+var selBox=document.createElement('div');
+selBox.style.cssText='margin-bottom:6px';
+selBox.innerHTML='<select id="rankSel" style="font-size:10px;padding:3px 4px;border:1px solid var(--line2);border-radius:2px;width:100%"><option value="betw" selected>介数中心性（桥接）</option><option value="deg">度中心性（度数）</option></select>';
+statRow.insertBefore(selBox, document.getElementById('rank'));
+document.getElementById('rankSel').onchange=function(){ renderRank(); };
+// 路径轮播
+var LOOP_TMR=null;
+document.getElementById('ckLoop').addEventListener('change', function(ev){
+  if(ev.target.checked){
+    LOOP_TMR=setInterval(function(){
+      var next=(CUR_PATH_IDX+1)%PATHS.length;
+      switchPath(next);
+    }, 2600);
+  } else { clearInterval(LOOP_TMR); LOOP_TMR=null; }
+});
+// 继续物理模拟
+(function tick(){ if(SIM){ simulate(); render(); } requestAnimationFrame(tick); })();
+
+</script>
+</body>
+</html>
